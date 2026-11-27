@@ -1033,6 +1033,7 @@ function viewTable(){
       <td class="name"><span class="av-name">${avatarFor(r.id, 30)}<span class="txt">${esc(r.name)}</span></span></td>
       <td class="rating r">${main}</td>
       <td class="rec r">${r.w}–${r.l}<small>${Math.round(100 * r.w / r.games)} %</small></td>
+      <td class="rec r">${(d.counts.get(r.id) || { games: 0 }).games}${all ? '' : `<small>${r.games} ${monthName(key).slice(0, 3)}</small>`}</td>
       <td class="r"><span class="form" aria-label="Siste fem kamper">${formDots}</span></td>
     </tr>`;
   }).join('');
@@ -1040,7 +1041,7 @@ function viewTable(){
     ? `Alle starter på 1000 i rating. Slår du noen som er bedre enn deg, får du mer – taper du mot noen dårligere, mister du mer. I lagkamper fordeles poengene innad i laget: den med høyest rating taper mest ved tap, og den med lavest får mest ved seier. Pilene viser endring siden forrige uke. Minst ${MIN_RANKED} kamper for å komme på tabellen.`
     : `Poeng er hvor mye ratingen har flyttet seg ${inPeriod}. Alle starter måneden på null, og du får mer for å slå noen som er bedre enn deg. Pilene viser plassering i forhold til forrige måned. Minst ${MIN_RANKED} kamper i måneden for å komme på tabellen.`;
   const table = per.ranked.length ? `<div style="overflow-x:auto"><table class="rank">
-    <thead><tr><th>#</th><th>Spiller</th><th class="r">${all ? 'Rating' : 'Poeng'}</th><th class="r">S–T</th><th class="r">Form</th></tr></thead>
+    <thead><tr><th>#</th><th>Spiller</th><th class="r">${all ? 'Rating' : 'Poeng'}</th><th class="r">S–T</th><th class="r">Kamper</th><th class="r">Form</th></tr></thead>
     <tbody>${rows}</tbody></table></div><p class="foot">${foot}</p>`
     : `<div class="empty">${per.matches ? `Ingen har spilt ${MIN_RANKED} kamper ${inPeriod} enda.` : `Ingen kamper ${inPeriod} enda.`}</div>`;
 
