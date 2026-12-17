@@ -104,7 +104,6 @@ main{padding-block:14px 8px;display:flex;flex-direction:column;gap:14px}
 .badge{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:18px;color:#fff;background:var(--xmas)}
 .team:nth-child(even) .badge{background:var(--pine)}
 .team .nm{font-family:var(--font-display);font-weight:800;font-size:17px;color:var(--text);line-height:1.25}
-.team .seeds{font-size:13px;margin-top:2px}
 
 /* Kamper */
 .match{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;padding:8px 0;border-top:1px solid var(--line)}
@@ -121,7 +120,6 @@ main{padding-block:14px 8px;display:flex;flex-direction:column;gap:14px}
 .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;font-family:var(--font-display);font-weight:900;color:var(--text);font-size:16px}
 .mid small{font-family:var(--font-body);font-weight:700;font-size:11px;color:var(--muted)}
 .mid .undo{border:0;background:none;color:var(--muted);font-size:11.5px;font-weight:800;padding:2px 4px;text-decoration:underline}
-.bye{font-size:13px;margin-top:4px;color:var(--muted)}
 .progress{height:8px;border-radius:4px;background:var(--card-2);overflow:hidden;margin-top:14px}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--xmas),var(--pine))}
 
@@ -167,7 +165,7 @@ tr.cut td{border-bottom:2px dashed var(--xmas)}
   <header class="card hero">
     <p class="kicker">TheFactory Foos Ligaen · Julebord</p>
     <h1>Julebordsturnering</h1>
-    <p class="lede">Sju lag, og alle møter alle. De fire beste går til A-sluttspillet, de tre neste til B-sluttspillet.</p>
+    <p class="lede">Seks lag, og alle møter alle. De fire beste går til A-sluttspillet, de to siste møtes i B-finalen.</p>
     <div class="hero-foot">
       <a class="back" href="./">← Til ligaen</a>
       <span class="mode is-connecting" id="modePill">Kobler til</span>
@@ -192,31 +190,29 @@ tr.cut td{border-bottom:2px dashed var(--xmas)}
 const API_URL = 'https://script.google.com/macros/s/AKfycbwp6JEs427iktDbO-3VQWbul3hP7MCaZYUgmb8_xn0mxjF9da9sx_ro0iqHRoZKoAwwtA/exec';
 const COLL = 'tourney';
 
-/* Lagene er trukket etter ligatabellen: beste med dårligste, nest beste med nest dårligste osv.
-   Tallet i parentes er plassen i trekningen. */
+/* Lagene ble trukket etter ligatabellen. Didrik og Daniel meldte avbud, så Ingar og Benjamin spiller sammen. */
 const TEAMS = [
-  { n: 1, players: [['Marius Woldvik', 1], ['Kristin Gare', 14]] },
-  { n: 2, players: [['Ingar', 2], ['Daniel', 13]] },
-  { n: 3, players: [['Baard Røhte', 3], ['Herman Ingstad', 12]] },
-  { n: 4, players: [['0scyll', 4], ['Haval', 11]] },
-  { n: 5, players: [['Simon', 5], ['Bendik Aarhus', 10]] },
-  { n: 6, players: [['Didrik Lysvoll', 6], ['Benjamin', 9]] },
-  { n: 7, players: [['Linnea', 7], ['Shimal', 8]] }
+  { n: 1, players: ['Marius Woldvik', 'Kristin Gare'] },
+  { n: 2, players: ['Ingar', 'Benjamin'] },
+  { n: 3, players: ['Baard Røhte', 'Herman Ingstad'] },
+  { n: 4, players: ['0scyll', 'Haval'] },
+  { n: 5, players: ['Simon', 'Bendik Aarhus'] },
+  { n: 6, players: ['Linnea', 'Shimal'] }
 ];
 const team = n => TEAMS[n - 1];
 const first = s => s.split(' ')[0];
-const short = n => team(n).players.map(p => first(p[0])).join(' & ');
+const short = n => team(n).players.map(first).join(' & ');
 
-/* Gruppespill: rundegang med sirkelmetoden – hvert lag står over én runde */
+/* Gruppespill: rundegang med sirkelmetoden – alle seks lag spiller i hver runde */
 const ROUNDS = (() => {
-  const arr = [1, 2, 3, 4, 5, 6, 7, 0], out = [];
-  for (let r = 0; r < 7; r++){
-    const games = [], bye = [];
-    for (let i = 0; i < 4; i++){
-      const a = arr[i], b = arr[7 - i];
-      if (!a || !b) bye.push(a || b); else games.push(a < b ? [a, b] : [b, a]);
+  const arr = TEAMS.map(t => t.n), n = arr.length, out = [];
+  for (let r = 0; r < n - 1; r++){
+    const games = [];
+    for (let i = 0; i < n / 2; i++){
+      const a = arr[i], b = arr[n - 1 - i];
+      games.push(a < b ? [a, b] : [b, a]);
     }
-    out.push({ games, bye: bye[0] });
+    out.push({ games });
     arr.splice(1, 0, arr.pop());
   }
   return out;
@@ -286,7 +282,7 @@ function standings(){
     W.sf += 2; W.sa += ls; L.sf += ls; L.sa += 2;
     beat.add(w + '>' + l);
   }));
-  // Rekkefølge: seire, settforskjell, vunne sett, innbyrdes oppgjør, trekningsplass
+  // Rekkefølge: seire, settforskjell, vunne sett, innbyrdes oppgjør, lagnummer
   return Array.from(s.values()).sort((x, y) =>
     y.w - x.w || (y.sf - y.sa) - (x.sf - x.sa) || y.sf - x.sf ||
     (beat.has(x.n + '>' + y.n) ? -1 : beat.has(y.n + '>' + x.n) ? 1 : 0) || x.n - y.n);
@@ -305,9 +301,8 @@ function bracket(){
   const sf2 = m('a-sf2', 'Semifinale 2', seed(1), seed(2), '2. plass', '3. plass');
   const fin = m('a-final', 'Finale', sf1.w, sf2.w, 'Vinner SF 1', 'Vinner SF 2');
   const bronze = m('a-bronze', 'Bronsefinale', sf1.l, sf2.l, 'Taper SF 1', 'Taper SF 2');
-  const bsf = m('b-sf', 'B-semifinale', seed(5), seed(6), '6. plass', '7. plass');
-  const bfin = m('b-final', 'B-finale', seed(4), bsf.w, '5. plass', 'Vinner B-semi');
-  return { st, done, a: [sf1, sf2, bronze, fin], b: [bsf, bfin], fin, bronze, bfin };
+  const bfin = m('b-final', 'B-finale', seed(4), seed(5), '5. plass', '6. plass');
+  return { st, done, a: [sf1, sf2, bronze, fin], b: [bfin], fin, bronze, bfin };
 }
 
 /* ---------- Visning ---------- */
@@ -329,10 +324,9 @@ function matchRow(id, a, b, hintA, hintB){
 
 function viewTeams(){
   return `<section class="card"><h2>Lagene</h2>
-    <p class="sub">Trukket etter ligatabellen: beste spiller med dårligste, nest beste med nest dårligste og så videre. Tallet viser plassen i trekningen.</p>
+    <p class="sub">Trukket etter ligatabellen: beste spiller med dårligste og så videre. Didrik og Daniel har meldt avbud, så Ingar og Benjamin spiller sammen.</p>
     <ul class="teams">${TEAMS.map(t => `<li class="team"><span class="badge">${t.n}</span>
-      <div><div class="nm">${t.players.map(p => esc(p[0])).join(' & ')}</div>
-      <div class="seeds">Nr. ${t.players[0][1]} og nr. ${t.players[1][1]}</div></div></li>`).join('')}</ul></section>`;
+      <div><div class="nm">${t.players.map(esc).join(' & ')}</div></div></li>`).join('')}</ul></section>`;
 }
 function viewGames(){
   const played = GROUP_IDS.filter(id => results[id]).length;
@@ -341,8 +335,7 @@ function viewGames(){
     <div class="progress" aria-label="${played} av ${GROUP_IDS.length} kamper spilt"><i style="width:${Math.round(100 * played / GROUP_IDS.length)}%"></i></div>
     <p class="hint" style="margin-top:6px">${played} av ${GROUP_IDS.length} kamper spilt</p></section>` +
     ROUNDS.map((r, i) => `<section class="card"><div class="sec"><div class="sec-h"><h3>Runde ${i + 1}</h3><span class="meta">${r.games.filter(([a, b]) => results[gid(a, b)]).length}/${r.games.length} spilt</span></div>
-      ${r.games.map(([a, b]) => matchRow(gid(a, b), a, b)).join('')}
-      <p class="bye">Står over: Lag ${r.bye} (${esc(short(r.bye))})</p></div></section>`).join('');
+      ${r.games.map(([a, b]) => matchRow(gid(a, b), a, b)).join('')}</div></section>`).join('');
 }
 function viewTable(){
   const st = standings(), done = groupDone();
@@ -356,20 +349,20 @@ function viewTable(){
     <p class="sub">${done ? 'Gruppespillet er ferdig.' : 'Foreløpig stilling – endrer seg til alle kamper er spilt.'}</p>
     <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Lag</th><th class="r">K</th><th class="r">S–T</th><th class="r">Sett</th><th class="r">Poeng</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
-    <p class="foot">Én poeng per seier. Ved likt: settforskjell, flest vunne sett, innbyrdes oppgjør og til slutt plass i trekningen. Plass 1–4 går til A-sluttspillet, 5–7 til B-sluttspillet.</p></section>`;
+    <p class="foot">Én poeng per seier. Ved likt: settforskjell, flest vunne sett, innbyrdes oppgjør og til slutt lagnummer. Plass 1–4 går til A-sluttspillet, 5 og 6 til B-finalen.</p></section>`;
 }
 function viewPlayoff(){
   const b = bracket();
   const note = b.done ? '' : `<p class="sub">Sluttspillet åpner når alle ${GROUP_IDS.length} gruppekamper er spilt. Til da står plassene tomme.</p>`;
-  const champ = b.fin.w ? `<div class="champ"><span>Julebordsmestere</span><span class="big">Lag ${b.fin.w}: ${esc(team(b.fin.w).players.map(p => p[0]).join(' & '))}</span>
+  const champ = b.fin.w ? `<div class="champ"><span>Julebordsmestere</span><span class="big">Lag ${b.fin.w}: ${esc(team(b.fin.w).players.join(' & '))}</span>
     ${b.fin.l ? `<span>Sølv: Lag ${b.fin.l}${b.bronze.w ? ` · Bronse: Lag ${b.bronze.w}` : ''}</span>` : ''}</div>` : '';
-  const bchamp = b.bfin.w ? `<div class="champ b"><span>Vinner av B-sluttspillet</span><span class="big">Lag ${b.bfin.w}: ${esc(team(b.bfin.w).players.map(p => p[0]).join(' & '))}</span></div>` : '';
+  const bchamp = b.bfin.w ? `<div class="champ b"><span>Vinner av B-sluttspillet</span><span class="big">Lag ${b.bfin.w}: ${esc(team(b.bfin.w).players.join(' & '))}</span></div>` : '';
   const block = (title, meta, list) => `<div class="sec"><div class="sec-h"><h3>${title}</h3><span class="meta">${meta}</span></div>
     ${list.map(x => `<p class="hint" style="margin-top:8px;font-weight:800">${x.label}</p>${matchRow(x.id, x.a, x.b, x.hintA, x.hintB)}`).join('')}</div>`;
   return `<section class="card"><h2>A-sluttspill</h2>${note}${champ}
       ${block('Plass 1–4', '1 mot 4 · 2 mot 3', b.a)}</section>
-    <section class="card"><h2>B-sluttspill</h2>${b.done ? '' : '<p class="sub">Plass 5–7. Nr. 6 og 7 møtes i B-semifinalen, vinneren møter nr. 5 i B-finalen.</p>'}${bchamp}
-      ${block('Plass 5–7', '6 mot 7 · 5 mot vinner', b.b)}</section>`;
+    <section class="card"><h2>B-sluttspill</h2>${b.done ? '' : '<p class="sub">Nr. 5 og 6 i gruppespillet møtes i B-finalen.</p>'}${bchamp}
+      ${block('Plass 5–6', '5 mot 6', b.b)}</section>`;
 }
 function render(){
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
